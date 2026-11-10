@@ -662,6 +662,8 @@ def main():
     import streamlit as st
 
     st.set_page_config(page_title='Blitzwerk Kapital', page_icon='⚡', layout='wide', initial_sidebar_state='collapsed')
+    # Beginner learning release: chronological context and the full guide PDF.
+    # Keep these routes separate from all operational reporting below.
     if st.query_params.get('page') in {'study', 'quiz'}:
         from study_quiz import render
         render(st, st.query_params['page'])
