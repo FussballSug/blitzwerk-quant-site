@@ -662,6 +662,10 @@ def main():
     import streamlit as st
 
     st.set_page_config(page_title='Blitzwerk Kapital', page_icon='⚡', layout='wide', initial_sidebar_state='collapsed')
+    if st.query_params.get('page') in {'study', 'quiz'}:
+        from study_quiz import render
+        render(st, st.query_params['page'])
+        return
     st.markdown('Official public website · https://blitzwerk-quant.streamlit.app/')
     st.markdown('<style>#MainMenu,header,footer{visibility:hidden}.block-container{padding:0;max-width:none}</style>', unsafe_allow_html=True)
     if 'public_snapshot_cache' not in st.session_state:

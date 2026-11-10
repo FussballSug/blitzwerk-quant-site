@@ -163,3 +163,24 @@ this website does not discover Git history, create reviews, or perform deploymen
 
 Streamlit is the sole official public website and continues to use the existing
 sanitized public feed. Static output is local QA only.
+
+## Unlisted study companion
+
+The owner-requested learning routes are `?page=study` and `?page=quiz`. They are
+intentionally absent from the main site navigation. **Unlisted is not private:**
+the deployment repository and these pages are public. There is no new login,
+access control, score database, or connection to trading. The early route return
+avoids loading the operational reporting feed on these pages.
+
+The original summaries and question bank cover Galatians 1–6, First Corinthians
+1–15, and ECS printed pages 207–215 and 218–228, following revision 6 of the
+completed study guide. No personal names, textbook photographs, or full textbook
+passages are included. Questions are practice, not predictions. Contested readings
+remain labeled. Three selected BibleProject videos are linked, not embedded.
+
+Quiz state is limited to the current Streamlit session. A reload or navigation
+may reset it. Round length defaults to five; users can select topics, grade a
+complete round, inspect explanations, retry misses, and prefer unseen questions
+in subsequent rounds. New rounds discard unsubmitted answers. Run `python -m
+pytest -q` and the existing Node checks before publishing. This is presentation
+only; no operational feed, trading, credential, or risk behavior is changed.
