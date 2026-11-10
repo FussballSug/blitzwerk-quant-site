@@ -64,3 +64,16 @@ def test_unlisted_route_does_not_fetch_operational_data(monkeypatch, route):
     assert seen == [route]
     assert route not in streamlit_app.PAGES
     assert f'?page={route}' not in (streamlit_app._render_assets() / 'index.html').read_text()
+
+
+def test_beginner_context_and_exact_download():
+    from pathlib import Path
+    import hashlib
+    from beginner_notes import START_HERE, PAUL_STORY, TERMS, PEOPLE_PLACES, ECS_DETAILS
+    assert len(START_HERE) == 5
+    assert len(PAUL_STORY) == 6
+    assert len(TERMS) >= 15 and len(PEOPLE_PLACES) >= 5 and len(ECS_DETAILS) == 4
+    pdf = Path(__file__).with_name('study_files') / 'Understanding_Paul_Galatians_and_First_Corinthians.pdf'
+    assert len(pdf.read_bytes()) == 231078
+    assert hashlib.sha256(pdf.read_bytes()).hexdigest() == '9d7fcaf3170a2d47d73ebc538067e415adccb794e2397f70c7e705a0e7ea1b84'
+    assert pdf.read_bytes().startswith(b'%PDF-1.7')

@@ -184,3 +184,17 @@ complete round, inspect explanations, retry misses, and prefer unseen questions
 in subsequent rounds. New rounds discard unsubmitted answers. Run `python -m
 pytest -q` and the existing Node checks before publishing. This is presentation
 only; no operational feed, trading, credential, or risk behavior is changed.
+
+### Beginner-context revision
+
+The learning path now begins with what the letters are, the earlier story of
+Abraham and Moses, Jesus, and the Gentile-belonging question. A six-step Paul
+story proceeds chronologically. A glossary and people/place guide precede
+chapter notes; advanced historical context stays collapsed. All 80 question
+positions and topics are retained with beginner wording and short reasons.
+The owner explicitly requested publishing the exact revised 21-page PDF as a
+download. Its SHA-256 is
+`9d7fcaf3170a2d47d73ebc538067e415adccb794e2397f70c7e705a0e7ea1b84`
+and size is 231,078 bytes. This requested PDF includes its original personalization;
+the web summaries and quiz do not add personal information. Publication remains
+public/unlisted, not authenticated or private.

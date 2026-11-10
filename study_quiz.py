@@ -1,5 +1,9 @@
 """Unlisted learning routes, isolated from operational reporting."""
 import random
+from pathlib import Path
+
+from beginner_notes import START_HERE, PAUL_STORY, TERMS, PEOPLE_PLACES, ECS_DETAILS
+from beginner_reasons import SHORT_REASONS
 
 from study_content import QUESTIONS, SECTIONS
 
@@ -38,9 +42,10 @@ def render(st, page):
     .stButton button{min-height:44px} h1{letter-spacing:-.03em}</style>''', unsafe_allow_html=True)
     st.title('Scripture study lab')
     st.caption('Galatians 1–6 · First Corinthians 1–15 · ECS 207–215 and 218–228')
+    st.caption('Beginner revision · Paul’s story, people, places, and words explained')
     st.markdown('[Study notes](?page=study) · [Practice quiz](?page=quiz) · [Blitzwerk home](?page=home)')
     with st.expander('About this practice tool'):
-        st.write('Unlisted, not private: anyone with the link can view it. Original practice questions, not predictions of your quiz. Progress may reset on refresh or navigation, with no score database. Summaries cover the study guide without reproducing textbook pages.')
+        st.write('Unlisted, not private: anyone with the link can view it. Original practice questions, not predictions of your quiz. Progress may reset on refresh or navigation, with no score database. The downloadable guide is the exact revised 21-page PDF requested for this site; the web notes explain its context without reproducing textbook pages.')
     if page == 'study':
         render_study(st)
     else:
@@ -53,28 +58,63 @@ def render(st, page):
 
 
 def render_study(st):
-    st.header('Understand the big picture')
-    st.write('Galatians asks who belongs to God’s people and how freedom becomes loving responsibility. First Corinthians asks how the cross and resurrection reshape a divided community. ECS adds historical setting, letter form, and careful distinctions between textual evidence and scholarly reconstructions.')
-    category = st.selectbox('Study topic', ['All topics', 'Basics', 'Paul and ECS', 'Galatians', '1 Corinthians'])
-    search = st.text_input('Find a word or idea', placeholder='Try: promise, conscience, resurrection').strip().casefold()
-    matched = 0
-    for group, title, summary in SECTIONS:
-        if category != 'All topics' and group != category:
-            continue
-        if search and search not in f'{title} {summary}'.casefold():
-            continue
-        matched += 1
-        with st.expander(title, expanded=bool(search)):
-            st.write(summary)
-    if not matched:
-        st.info('No matching notes. Try a different word or choose All topics.')
-    st.markdown('**Quick plan:** Review the big picture, try a five-question round, read every explanation, then retry missed topics. A correct guess is still worth reviewing.')
+    st.header('Start with the story, not the vocabulary')
+    st.write('Paul is a traveling Jewish teacher writing to communities of Jesus’s followers. First learn who he is and what happened. Then look at the problem each letter answers.')
+    pdf = Path(__file__).with_name('study_files') / 'Understanding_Paul_Galatians_and_First_Corinthians.pdf'
+    st.download_button('Download the full beginner guide (PDF · 21 pages)',
+        data=pdf.read_bytes(), file_name=pdf.name, mime='application/pdf')
+    path = st.radio('What would help right now?',
+        ['Start here', 'The story of Paul', 'Words, people, and places', 'Chapter-by-chapter notes'],
+        key='study_learning_path')
+    if path == 'Start here':
+        for index, (title, explanation) in enumerate(START_HERE):
+            with st.expander(title, expanded=index == 0):
+                st.write(explanation)
+        st.info('Next: choose The story of Paul above. Read it in order, then try five practice questions. You do not need to memorize every date first.')
+    elif path == 'The story of Paul':
+        st.caption('Read these steps in order. Dates are approximate textbook estimates, not dates printed in Paul’s letters.')
+        for title, explanation in PAUL_STORY:
+            st.subheader(title)
+            st.write(explanation)
+        st.info('The connection: Galatians asks who can belong through Jesus. First Corinthians asks how people who belong together should live.')
+    elif path == 'Words, people, and places':
+        st.subheader('Words in plain language')
+        term = st.selectbox('Choose a word to explain', list(TERMS))
+        st.write(TERMS[term])
+        st.subheader('Who and where?')
+        for title, explanation in PEOPLE_PLACES:
+            with st.expander(title):
+                st.write(explanation)
+    else:
+        st.write('Choose the part you are reading. Each note starts with the situation, then explains Paul’s response.')
+        category = st.selectbox('Study topic', ['All topics', 'Basics', 'Paul and ECS', 'Galatians', '1 Corinthians'])
+        search = st.text_input('Find a word or idea', placeholder='Try: promise, conscience, resurrection').strip().casefold()
+        matched = 0
+        for group, title, summary in SECTIONS:
+            if category != 'All topics' and group != category:
+                continue
+            if search and search not in f'{title} {summary}'.casefold():
+                continue
+            matched += 1
+            with st.expander(f'{group} · {title}', expanded=bool(search)):
+                st.write(summary)
+        if not matched:
+            st.info('No matching notes. Try a different word or choose All topics.')
+        if category in {'All topics', 'Paul and ECS'} and not search:
+            st.subheader('More textbook context, when you need it')
+            for title, explanation in ECS_DETAILS:
+                with st.expander(title):
+                    st.write(explanation)
+    st.markdown('**Try this:** Explain one idea in your own words, then take a five-question round. If you miss one, read its short reason before retrying.')
 
 
 def render_quiz(st):
     st.header('Practice, review, repeat')
     st.write('Start with five questions. Read the short explanation after each round, then try again. You do not need to know everything first.')
     st.caption(f'{len(QUESTIONS)} original questions · All assigned chapters and textbook coverage')
+    with st.expander('Need a word explained before you start?'):
+        term = st.selectbox('Explain a word', list(TERMS), key='quiz_word')
+        st.write(TERMS[term])
     categories = ['All topics', 'Basics', 'Paul and ECS', 'Galatians', '1 Corinthians']
     topic = st.selectbox('Question topic', categories, key='study_topic')
     pool = [q for q in QUESTIONS if topic == 'All topics' or q['category'] == topic]
@@ -135,85 +175,3 @@ def render_quiz(st):
             next_pool = unseen + random.sample(used, min(count - len(unseen), len(used)))
         start_round(st, next_pool, count)
         st.rerun()
-
-SHORT_REASONS = '''The book name comes first, then chapter, then verse.
-Gentile is the term for a person who is not Jewish.
-An apostle is sent with a mission or message.
-Philemon belongs to the seven letters widely accepted as Paul's own.
-Paul's own undisputed letters are the closest direct evidence for his life.
-He changed from persecuting Jesus's followers to bringing the message to Gentiles.
-These are two names for one person, not two different missionaries.
-A dated Roman official provides a historical anchor for Paul's visit.
-The letter names Ephesus in 16:8; the guide follows that setting.
-The money met material needs and connected Jewish and Gentile communities.
-Acts leaves Paul under house arrest. Later traditions discuss his death.
-Each letter responds to a real community problem or question.
-Ancient readers expected these four broad parts, although Paul could adapt them.
-Paraenesis is a technical word for practical moral teaching.
-Relief money and preserved correspondence have different purposes.
-The Bible contains First and Second Corinthians, although Paul wrote more correspondence.
-Parousia names the anticipated return of Jesus.
-The regional name had more than one geographical meaning.
-The phrase can simply move to a new subject; quotation needs other evidence.
-The guide includes the photographed endpoint, not every later chapter.
-The missing thanksgiving signals how serious Paul considers the crisis.
-Paul argues that Christ, rather than Jerusalem's leaders, originated his mission.
-Titus gives Paul a concrete example of Gentile acceptance without circumcision.
-Withdrawing from shared meals made Gentile acceptance seem conditional.
-The Greek wording permits both readings discussed in the guide.
-A later law cannot undo God's earlier promise to Abraham.
-The guardian image gives the law a temporary role before Christ.
-Paul emphasizes equal belonging and inheritance, not the disappearance of every identity.
-Adoption changes the image from restricted status to family membership and inheritance.
-Paul uses their story to illustrate the freedom of the promise.
-Freedom is for helping others, not ignoring responsibility.
-Self-control is one of the listed character qualities produced by the Spirit.
-Good character and different abilities for service are related but distinct ideas.
-Gentleness and awareness of one's own vulnerability shape restoration.
-Helping someone and expecting responsible conduct can happen together.
-Paul's final emphasis is what Christ's cross creates, rather than outward status.
-Chloe's people bring news of the church's arguments.
-Cephas is another name for Peter.
-A crucified Messiah challenges pride in wealth, wisdom, and powerful leaders.
-Paul means a divine purpose that people did not previously understand.
-The following verse stresses revelation through the Spirit, not only future mystery.
-Teachers contribute different work, but God produces the growth.
-This passage describes the church together; chapter 6 applies temple language to bodies.
-Their competitive loyalties contradict their claim to spiritual maturity.
-A steward manages what belongs to another and must do so faithfully.
-Timothy reinforces Paul's teaching and example rather than inventing a rival message.
-A small amount of yeast spreads; Paul uses this to explain a communal problem.
-Paul distinguishes internal accountability from judging everyone outside the church.
-Having a right does not prove that using it is helpful or freeing.
-The passage concerns destructive disputes within the community, not concealing harm.
-Paul values singleness but explicitly says marriage is not sinful.
-Paul describes mutual responsibilities rather than one-sided control.
-Someone may copy an action while believing it wrong, damaging conscience.
-Correct knowledge should strengthen people, not inflate the knowledgeable person's status.
-Giving up a genuine right can help others receive the gospel.
-Adapting to an audience does not remove moral responsibility to Christ.
-Shared religious experiences did not prevent the wilderness generation's failures.
-Paul separates worship participation from an ordinary meal or purchase.
-Unequal treatment contradicts a shared meal centered on Christ's self-giving.
-Any reading of the silence passage must also reckon with women speaking in chapter 11.
-Gifts serve others rather than establish a ranking of human worth.
-Like different body parts, members contribute different necessary functions.
-Love is the bridge between the description of gifts and rules for using them.
-Without love, even spectacular abilities fail their purpose.
-Other people must understand speech for it to encourage and strengthen them.
-The guide presents competing explanations and does not pretend the debate is settled.
-Paul ties believers' future resurrection directly to Christ's resurrection.
-The first part of a harvest points toward the harvest still to come.
-The body is changed from mortality, not simply thrown away.
-The brief reference does not explain the practice fully or instruct readers to adopt it.
-Paul's Jewish identity coexisted with Greek language and cultural influences.
-The Damascus experience precedes the Corinth ministry, letters, and later persecution.
-The reconstruction tries to explain missing correspondence; it is not an extra surviving book.
-The opening textbook discussion connects the letter with persecution and Timothy's news.
-The textbook offers possible explanations, not proof that all occurred.
-These are the combined photographed printed-page ranges used by the guide.
-Recognition by other leaders differs from being the original source of a calling.
-Paul appeals to their experience before any requirement for Torah observance.
-Waiting for each other directly counters the unequal meal practices.
-Resurrection defeats death, which Paul names as the last enemy.
-'''.strip().splitlines()
