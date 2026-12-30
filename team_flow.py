@@ -35,7 +35,7 @@ TOURS = [
     ('Evaluate independently', 'Three permanent strategy roles evaluate within existing mandates. A candidate is not an order or a return promise.', ['evaluation']),
     ('Apply independent gates', 'Anna reviews another worker’s evidence. Friedrich can veto. Deterministic risk checks and current eligibility remain mandatory.', ['review', 'risk']),
     ('Improve with evidence', 'Measured costs inform bounded engineering. Validation, actual push, authorized deployment and operational adoption are separate gates.', ['engineering']),
-    ('Report and reconcile', 'Accounting and compliance evidence reaches coordination. Sug reports verified facts and unresolved gaps to the owner.', ['reporting', 'compliance']),
+    ('Report and reconcile', 'Accounting and compliance evidence reaches coordination. Scooter reports verified facts and unresolved gaps to the owner.', ['reporting', 'compliance']),
 ]
 
 
@@ -70,7 +70,7 @@ def svg(value):
              '<defs><linearGradient id="flow-card" x2="1" y2="1"><stop stop-color="#182723"/><stop offset="1" stop-color="#0c1111"/></linearGradient><radialGradient id="flow-halo"><stop stop-color="#d7ff38" stop-opacity=".1"/><stop offset="1" stop-color="#d7ff38" stop-opacity="0"/></radialGradient></defs>',
              '<ellipse cx="650" cy="360" rx="540" ry="350" fill="url(#flow-halo)"/>',
              '<g class="flow-grid" aria-hidden="true">'+''.join(f'<path d="M 20 {y} H 1240"/>' for y in (180,410,635,900))+'</g>',
-             '<g class="flow-owner"><circle cx="115" cy="80" r="28"/><text x="115" y="84">OWNER</text><text x="115" y="125">Capital &amp; live authority</text></g>',
+             '<g class="flow-owner"><circle cx="115" cy="80" r="28"/><text x="115" y="84">OWNER</text><text x="115" y="125">Human owner / founder</text></g>',
              '<g id="flow-paths" aria-hidden="true">']
     for edge in value['links']:
         parts.append(f'<path id="flow-route-{edge["id"]}" class="flow-route {edge["kind"]}" d="M {edge["x1"]} {edge["y1"]} C {edge["x1"]} {edge["middle"]}, {edge["x2"]} {edge["middle"]}, {edge["x2"]} {edge["y2"]}"/>')
@@ -78,6 +78,9 @@ def svg(value):
     for node in value['nodes']:
         first, last = node['name'].rsplit(' ', 1) if ' ' in node['name'] else (node['name'], 'COORDINATION')
         identity = node['id']
-        parts.append(f'<g class="flow-node" id="flow-node-{identity}" data-worker="{identity}" tabindex="0" role="button" aria-label="{escape(node["name"])} — {escape(node["purpose"])}" aria-pressed="false" transform="translate({node["x"]-86},{node["y"]-46})"><title>{escape(node["purpose"])}</title><rect width="172" height="92" rx="10"/><path class="flow-node-accent" d="M 15 0 H 65"/><text class="flow-node-role" x="15" y="20">{escape(identity.upper())}</text><text class="flow-node-first" x="15" y="44">{escape(first)}</text><text class="flow-node-last" x="15" y="68">{escape(last)}</text><circle cx="153" cy="18" r="3" class="flow-role-dot"/></g>')
+        label = node.get('title', identity.upper())
+        if identity == 'sug':
+            first, last = 'Coordinating Dot', node['name']
+        parts.append(f'<g class="flow-node" id="flow-node-{identity}" data-worker="{identity}" tabindex="0" role="button" aria-label="{escape(node["name"])} — {escape(label)} — {escape(node["purpose"])}" aria-pressed="false" transform="translate({node["x"]-86},{node["y"]-46})"><title>{escape(node["purpose"])}</title><rect width="172" height="92" rx="10"/><path class="flow-node-accent" d="M 15 0 H 65"/><text class="flow-node-role" x="15" y="20">{escape(label)}</text><text class="flow-node-first" x="15" y="44">{escape(first)}</text><text class="flow-node-last" x="15" y="68">{escape(last)}</text><circle cx="153" cy="18" r="3" class="flow-role-dot"/></g>')
     parts.append('</svg>')
     return ''.join(parts)

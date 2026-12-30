@@ -34,7 +34,7 @@ Prepare a package from the engineering checkout with
 Only fixed public assets, this renderer, pinned requirements, static support,
 public tests/workflow and this README are copied. Packaging does not push, deploy, connect a feed or verify a public URL.
 Apply the engineering repository's `docs/AUTOMATED_ENGINEERING.md` for review and
-operational acceptance. The owner's actual Sug delivery connection remains
+operational acceptance. The owner's actual Scooter delivery connection remains
 unverified until separately configured and tested.
 
 For a separately approved finite data-only pilot, the optional

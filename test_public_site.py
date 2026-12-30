@@ -67,7 +67,7 @@ def test_exact_public_schema_and_no_private_terms():
     assert "BLITZWERK_DATA" in document
     for forbidden in ("account_id", "account number", "secret_key", "buying_power", "order_id"):
         assert forbidden not in document
-    for required in ("WHAT WE DO", "WHAT WE AIM TO ACHIEVE", "Sug", "not human staff"):
+    for required in ("WHAT WE DO", "WHAT WE AIM TO ACHIEVE", "Scooter", "not human staff"):
         assert required in document
     json.dumps(snapshot)
 
@@ -162,7 +162,7 @@ def test_each_public_page_selects_its_populated_section():
         "mission": "WHAT WE AIM TO ACHIEVE",
         "processes": "From signal to safe experiment.",
         "desk": "THREE AI RESEARCH TRADERS",
-        "team": "Sug",
+        "team": "Scooter",
         "principles": "Evidence before action.",
     }
     for page, content in expected.items():
