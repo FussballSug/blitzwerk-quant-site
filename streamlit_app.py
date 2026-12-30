@@ -727,7 +727,7 @@ def main():
         title, details = operating_notice(snapshot, status, st.session_state['public_snapshot_cache'],
                                           checked=datetime.now(UTC))
         message = '**PAPER · ' + title + '**  \n' + details
-        if status == 'verified_remote' and snapshot['freshness'] == 'current':
+        if title.endswith(' · current report'):
             st.markdown(message)
         else:
             st.warning(message)
