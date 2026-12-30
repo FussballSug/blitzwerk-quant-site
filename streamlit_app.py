@@ -670,6 +670,40 @@ def configured_public_feed(environment=None):
     return environment.get('PUBLIC_STATUS_URL'), environment.get('PUBLIC_STATUS_URL_TEMPLATE')
 
 
+def operating_notice(snapshot, status, cache, *, checked):
+    """Keep the reader check clock separate from the source observation."""
+    from zoneinfo import ZoneInfo
+    def chicago(at):
+        return at.astimezone(ZoneInfo('America/Chicago')).strftime('%b %d, %Y %H:%M:%S %Z')
+
+    observation = snapshot.get('snapshot_at')
+    checked_text = 'Website check ' + chicago(checked)
+    unavailable = status != 'verified_remote'
+    if unavailable:
+        title = 'Current report unavailable · engine state unknown'
+    else:
+        title = 'Report expired · engine state unknown'
+    if not observation:
+        return title, 'No verified observation available · ' + checked_text
+    when = _timestamp(observation)
+    if when > checked:
+        return title, 'No verified observation available · ' + checked_text
+    current = (not unavailable and snapshot['freshness'] == 'current'
+               and (checked - when).total_seconds() <= 600)
+    if current:
+        title = snapshot['desk_state'].capitalize() + ' · current report'
+        return title, 'Observed ' + chicago(when) + ' · ' + checked_text
+    # Refresh replaces the state with "status delayed". Use the validated
+    # original only to describe what was reported at that exact instant.
+    previous = cache.get('snapshot')
+    label = 'Last observation'
+    if previous and previous.get('snapshot_at') == observation:
+        validate_public_snapshot(previous)
+        if previous['freshness'] == 'current':
+            label = 'Last report • ' + previous['desk_state']
+    return title, label + ' · ' + chicago(when) + ' · ' + checked_text
+
+
 def main():
     import streamlit as st
 
@@ -690,8 +724,13 @@ def main():
         url, template = configured_public_feed()
         snapshot, status = load_public_snapshot(url, url_template=template,
                          cache=st.session_state['public_snapshot_cache'], now=datetime.now(UTC))
-        if status == 'remote_unavailable_last_verified':
-            st.warning('Reporting feed unavailable. Showing the last verified public snapshot; current engine state is unknown.')
+        title, details = operating_notice(snapshot, status, st.session_state['public_snapshot_cache'],
+                                          checked=datetime.now(UTC))
+        message = '**PAPER · ' + title + '**  \n' + details
+        if status == 'verified_remote' and snapshot['freshness'] == 'current':
+            st.markdown(message)
+        else:
+            st.warning(message)
         st.iframe(render_document(snapshot, page=st.query_params.get('page', 'home')),
                   height='content', alt='Blitzwerk PAPER operations and verified status')
     reporting_view()
