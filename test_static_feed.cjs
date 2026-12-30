@@ -77,3 +77,18 @@ test('bundled legacy or observed fallback validates without inventing an observa
  assert.equal(r.refresh(fallback).snapshot_at,fallback.snapshot_at);
  if(fallback.snapshot_at===null)assert.equal(r.refresh(fallback).freshness,'unverified');
 });
+
+test('coordinator title is paired with the correct identity and cannot grant authority',()=>{
+ const current=copy(original);
+ const leader=current.employees.find(row=>row.employee_id==='sug');
+ assert.equal(leader.name,'Sug');
+ const archived=reader().refresh(original);
+ assert.equal(archived.employees.find(row=>row.employee_id==='sug').name,'Sug');
+ assert.deepEqual(reader().validate(archived),archived);
+ current.reporting.coordinator='Scooter';
+ assert.throws(()=>reader().validate(current));
+ Object.assign(leader,{name:'Scooter',title:'AI President and CEO'});
+ assert.deepEqual(reader().validate(current),current);
+ leader.execution_authority='live';
+ assert.throws(()=>reader().validate(current));
+});

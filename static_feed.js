@@ -122,6 +122,13 @@ function createStaticReader({schema:S,initial,fetch:request=globalThis.fetch,now
   else if(fresh==='current')fresh='unverified';
   Object.assign(item,{runtime_freshness:fresh,runtime_basis:basis,runtime_evidence_as_of:t,runtime_due_at:due,last_task_reference:task});
  }
+ function matchCoordinatorSchema(value,normalized){
+  const legacyCoordinator=equal(value.reporting,{coordinator:'Sug',delivery_connection:'unverified'});
+  require(legacyCoordinator||equal(value.reporting,{coordinator:'Scooter',delivery_connection:'unverified'}));
+  if(legacyCoordinator)for(const row of normalized.employees)if(row.employee_id==='sug'){
+   row.name='Sug';delete row.title;
+  }
+ }
  function normalize(value,at=null){
   const out={employees:[],workflows:[],incidents:[],improvements:[]},seen=new Set();
   for(const row of rows(value.employees,15)){
@@ -193,8 +200,9 @@ function createStaticReader({schema:S,initial,fetch:request=globalThis.fetch,now
   const normalized=normalize(value);let expected=traders(normalized.employees);
   const legacy=Array.isArray(value.traders)&&value.traders.length===3&&value.traders.every(row=>object(row)&&equal(Object.keys(row).sort(),S.LEGACY_TRADER_KEYS.slice().sort()));
   if(legacy){const added=[...Object.keys(S.unknown).filter(k=>!['strategy_version','performance'].includes(k)),'runtime_freshness','runtime_basis','runtime_evidence_as_of','runtime_due_at','last_task_reference'];require(value.employees.every(row=>object(row)&&added.every(k=>!own(row,k))));expected=expected.map(row=>Object.fromEntries(S.LEGACY_TRADER_KEYS.map(k=>[k,row[k]])));for(const row of normalized.employees)for(const k of added)delete row[k];}
+  matchCoordinatorSchema(value,normalized);
   for(const k of Object.keys(normalized))require(equal(value[k],normalized[k]));
-  require(equal(value.traders,expected)&&equal(value.stages,S.stages)&&equal(value.reporting,{coordinator:'Sug',delivery_connection:'unverified'}));
+  require(equal(value.traders,expected)&&equal(value.stages,S.stages));
   if(value.schema_version===4)validateOperationsCoverage(value);
   return clone(value);
  }
@@ -203,7 +211,9 @@ function createStaticReader({schema:S,initial,fetch:request=globalThis.fetch,now
   const out=validate(value),t=out.snapshot_at===null?null:timestamp(out.snapshot_at),age=t===null?null:Math.round(now()*1000)-t;
   if(age!==null&&age<0){out.freshness='unverified';out.desk_state='status unavailable';}
   else if(failed||(age!==null&&age>600000000)){out.freshness=t===null?'unverified':'stale';out.desk_state=t===null?'status unavailable':'status delayed';}
-  Object.assign(out,normalize(out,now()/1000));out.traders=traders(out.employees);return out;
+  const normalized=normalize(out,now()/1000);
+  matchCoordinatorSchema(out,normalized);
+  Object.assign(out,normalized);out.traders=traders(out.employees);return out;
  }
  let cache=validate(initial),pending=null;
  async function bounded(url,end,signal){

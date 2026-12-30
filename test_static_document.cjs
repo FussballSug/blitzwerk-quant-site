@@ -40,6 +40,7 @@ for(const [initialFragment,interaction] of [['',''],['#flow',''],['#flow','wheel
   assert.equal((elements.get('traders').innerHTML.match(/class="trader"/g)||[]).length,3);
   assert.match(elements.get('workflow-runs').innerHTML,/runtime-graph/);
   assert.match(elements.get('incident-list').innerHTML,/component:ops-monitor:cpu_budget_exhausted/);
+  assert.match(elements.get('employees').innerHTML,/Scooter<\/h3><h4>AI President and CEO/);
   assert.match(elements.get('sug-connection').textContent,/unverified/);
   assert.equal(requests.length,2);assert.ok(requests.every(x=>x.url.startsWith('https://raw.githubusercontent.com/FussballSug/blitzwerk-quant-site/refs/heads/status-data/')));
   assert.deepEqual(intervals.map(x=>x.ms),[1000,30000]);
@@ -56,11 +57,13 @@ for(const [initialFragment,interaction] of [['',''],['#flow',''],['#flow','wheel
   assert.match(elements.get('flow-asof').textContent,/PAPER \/ SIMULATED.*Current engine state is unknown/);
   motionPreference.matches=true;motionPreference.listener();assert.equal(frames.size,0);assert.equal(elements.get('flow-play').disabled,true);
   motionPreference.matches=false;motionPreference.listener();assert.equal(frames.size,1);
+  elements.get('flow-node-sug').listeners.click();
+  assert.match(elements.get('flow-role-name').textContent,/Scooter · AI President and CEO/);
   elements.get('flow-node-schneider').listeners.keydown({key:'Enter',preventDefault(){}});
   assert.match(elements.get('flow-role-name').textContent,/Anna Schneider/);
   elements.get('flow-node-weber').listeners.click();
   assert.match(elements.get('flow-role-name').textContent,/Friedrich Weber/);
-  assert.match(elements.get('flow-role-details').innerHTML,/Owner \/ CEO/);
+  assert.match(elements.get('flow-role-details').innerHTML,/Owner \/ Founder/);
   elements.get('flow-mode').listeners.change({target:{value:'verified'}});
   assert.equal(frames.size,0);assert.match(elements.get('flow-proof-state').textContent,/STALE.*no verified transfer/);
   elements.get('flow-mode').listeners.change({target:{value:'conceptual'}});assert.equal(frames.size,1);
