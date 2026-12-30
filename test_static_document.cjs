@@ -41,6 +41,9 @@ for(const [initialFragment,interaction] of [['',''],['#flow',''],['#flow','wheel
   assert.match(elements.get('workflow-runs').innerHTML,/runtime-graph/);
   assert.match(elements.get('incident-list').innerHTML,/component:ops-monitor:cpu_budget_exhausted/);
   assert.match(elements.get('employees').innerHTML,/Scooter<\/h3><h4>AI President and CEO/);
+  assert.match(elements.get('employees').innerHTML,/<dt>Reports to<\/dt><dd>Owner \/ Founder<\/dd>/);
+  assert.match(elements.get('employees').innerHTML,/<dt>Reports to<\/dt><dd>Scooter<\/dd>/);
+  assert.doesNotMatch(elements.get('employees').innerHTML,/Owner \/ Founder \/ Owner/);
   assert.match(elements.get('sug-connection').textContent,/unverified/);
   assert.equal(requests.length,2);assert.ok(requests.every(x=>x.url.startsWith('https://raw.githubusercontent.com/FussballSug/blitzwerk-quant-site/refs/heads/status-data/')));
   assert.deepEqual(intervals.map(x=>x.ms),[1000,30000]);
