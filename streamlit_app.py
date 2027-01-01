@@ -704,10 +704,102 @@ def operating_notice(snapshot, status, cache, *, checked):
     return title, label + ' · ' + chicago(when) + ' · ' + checked_text
 
 
+PAPER_NOTICE_LINKS = (
+    '[Terms of use](https://blitzwerk-quant.streamlit.app/?page=terms) · '
+    '[Privacy notice](https://blitzwerk-quant.streamlit.app/?page=privacy)'
+)
+PAPER_NOTICES = {
+    'terms': ('Terms of use', """
+### Who may use the observer
+
+The Blitzwerk Kapital PAPER Observer is designed for its owner to run one private,
+noncommercial research check on a selected Alpaca paper account. Viewing the public dashboard
+does not grant access to the observer. The owner must follow the applicable
+platform terms and market-data licenses. Do not share access or redistribute data.
+
+### What the check does
+
+With the owner's consent, the observer checks the paper account identifier and
+market hours, reads an SCHB quote and 50 completed trading sessions, and evaluates
+a fixed research rule. It cannot place, change or cancel orders, move funds or
+change account settings.
+
+Paper trading is simulated. Information can be late, incomplete or wrong.
+Missing or inconsistent evidence stops the check. This tool provides no investment
+advice, brokerage service or guarantee of performance or availability.
+
+### Ending access
+
+Revoke the app in the Alpaca dashboard immediately after the attempt, even if the
+check fails or the browser closes. Confirm the app is disconnected. Stopping the
+observer alone does not revoke access.
+"""),
+    'privacy': ('Privacy notice', """
+### What the private check uses
+
+The owner uses a one-time ticket and a secure session cookie, then signs in
+directly with Alpaca. The observer does not ask for the owner's Alpaca password
+or brokerage API key. The requested data permission includes default read access.
+An account response may include financial details. The observer uses only the
+account identifier to verify the selected paper account.
+
+The observer processes the authorization code, temporary access token, market
+calendar, clock, SCHB quote and daily bars in memory. The owner's browser receives
+a result and, when available, observation times and the completed-session count.
+The result excludes raw prices, account details and authorization values.
+The private check sends no data to this public dashboard.
+
+### Hosting and retention
+
+The private worker is designed to run on Railway for up to ten minutes without a
+database or persistent volume. Its cookie lasts at most five minutes and is
+cleared when the result is delivered. The provider grant may last longer.
+Revoke it in Alpaca after every attempt.
+
+Railway can make sealed settings, including the app secret and expected paper
+identifier, available to builds and the running service. The operator removes
+those settings during cleanup. The app avoids logging callback queries, cookies
+and tokens. Hosting providers may retain request metadata such as IP addresses,
+browser details, paths and timing under their own policies.
+
+The operator keeps routine, nonsecret records of check times, outcomes and cleanup
+for **90 days after the check**, subject to applicable record-preservation requirements.
+The operator does not sell this information or use it for advertising.
+
+### Privacy requests
+
+For access, correction or deletion requests, contact **mbwilliams2@gmail.com**.
+Please do not send passwords, tokens or account details.
+"""),
+}
+ALPACA_NOTICE = (
+    '<section aria-label="Alpaca"><h2>Alpaca</h2>'
+    '<p>This independently operated research tool is designed to connect to '
+    '<a href="https://alpaca.markets/">Alpaca</a> for paper account verification '
+    'and market data. A connection requires authorization. IEX quotes cover one '
+    'exchange and may differ from consolidated market prices. This description '
+    'does not imply approval or endorsement by Alpaca.</p></section>'
+)
+
+
+def show_paper_notice(st, page):
+    title, text = PAPER_NOTICES[page]
+    st.markdown('[Blitzwerk Kapital](https://blitzwerk-quant.streamlit.app/) · ' + PAPER_NOTICE_LINKS)
+    st.title(title)
+    st.markdown('**Operator** Michael Williams (individual) · **Effective date** January 1, 2027')
+    st.markdown(text)
+    # Fixed attribution only. No query, account, secret or reporting input.
+    st.html(ALPACA_NOTICE)
+
+
 def main():
     import streamlit as st
 
     st.set_page_config(page_title='Blitzwerk Kapital', page_icon='⚡', layout='wide', initial_sidebar_state='collapsed')
+    page = st.query_params.get('page')
+    if page in PAPER_NOTICES:
+        show_paper_notice(st, page)
+        return
     # Beginner learning release: chronological context and the full guide PDF.
     # Keep these routes separate from all operational reporting below.
     if st.query_params.get('page') in {'study', 'quiz'}:
@@ -715,6 +807,7 @@ def main():
         render(st, st.query_params['page'])
         return
     st.markdown('Official public website · https://blitzwerk-quant.streamlit.app/')
+    st.markdown(PAPER_NOTICE_LINKS)
     st.markdown('<style>#MainMenu,header,footer{visibility:hidden}.block-container{padding:0;max-width:none}</style>', unsafe_allow_html=True)
     if 'public_snapshot_cache' not in st.session_state:
         st.session_state['public_snapshot_cache'] = {}
