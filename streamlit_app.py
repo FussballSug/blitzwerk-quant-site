@@ -768,8 +768,9 @@ The operator does not sell this information or use it for advertising.
 
 ### Privacy requests
 
-For access, correction or deletion requests, contact **mbwilliams2@gmail.com**.
-Please do not send passwords, tokens or account details.
+The private observer has no public user accounts and is not open to the public.
+Access, correction or deletion requests may be addressed to the project owner.
+This page does not provide a public contact channel.
 """),
 }
 ALPACA_NOTICE = (
@@ -786,7 +787,7 @@ def show_paper_notice(st, page):
     title, text = PAPER_NOTICES[page]
     st.markdown('[Blitzwerk Kapital](https://blitzwerk-quant.streamlit.app/) · ' + PAPER_NOTICE_LINKS)
     st.title(title)
-    st.markdown('**Operator** Michael Williams (individual) · **Effective date** January 1, 2027')
+    st.markdown('**Operator** Blitzwerk Kapital, a private single-owner research project · **Effective date** January 1, 2027')
     st.markdown(text)
     # Fixed attribution only. No query, account, secret or reporting input.
     st.html(ALPACA_NOTICE)
